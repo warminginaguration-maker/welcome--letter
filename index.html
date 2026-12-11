@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<meta name="theme-color" content="#080706">
+<title>Housewarming Invitation</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #080706;
+  font-family: Georgia, serif;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overscroll-behavior: none;
+}
+
+/* BACKGROUND */
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(ellipse at 20% 20%, #35240c 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, #30200b 0%, transparent 45%),
+    linear-gradient(135deg, #050505, #171006, #090806);
+}
+
+.glow {
+  position: fixed;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: rgba(218,165,54,.10);
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+.glow.one {
+  top: -150px;
+  left: -150px;
+}
+
+.glow.two {
+  bottom: -180px;
+  right: -150px;
+}
+
+/* PARTICLES */
+
+.particles {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #e6bc63;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #e9bd60;
+  animation: rise linear infinite;
+  opacity: 0;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  30% { opacity: .7; }
+  100% {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+
+/* STAGE */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+/* ENVELOPE */
+
+.envelope {
+  position: absolute;
+  width: min(92vw, 560px);
+  height: min(68vw, 350px);
+  min-height: 230px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 20px 35px rgba(0,0,0,.7));
+  transition:
+    transform 1.15s cubic-bezier(.2,.8,.2,1),
+    opacity .8s ease;
+  animation: envelopeFloat 4s ease-in-out infinite;
+}
+
+@keyframes envelopeFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.envelope-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    #f5d58c,
+    #b98126 35%,
+    #e9bd60 60%,
+    #805014
+  );
+  border: 1px solid #f5d58c;
+  box-shadow:
+    inset 0 0 25px rgba(255,255,255,.25),
+    0 0 35px rgba(213,160,55,.2);
+}
+
+.envelope-base::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255,244,205,.6);
+  border-radius: 4px;
+}
+
+.left-fold,
+.right-fold,
+.bottom-fold {
+  position: absolute;
+  inset: 0;
+}
+
+.left-fold {
+  background: linear-gradient(135deg,#d6a34a,#8e5c16);
+  clip-path: polygon(0 0,50% 52%,0 100%);
+}
+
+.right-fold {
+  background: linear-gradient(225deg,#f3d184,#a16b1b);
+  clip-path: polygon(100% 0,50% 52%,100% 100%);
+}
+
+.bottom-fold {
+  background: linear-gradient(0deg,#9d681d,#e6b956);
+  clip-path: polygon(0 100%,50% 48%,100% 100%);
+}
+
+/* FLAP */
+
+.flap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg,#f5d58b,#c08a31,#e8bb5d);
+  clip-path: polygon(0 0,100% 0,50% 60%);
+  transform-origin: top;
+  transition: transform 1s cubic-bezier(.2,.7,.2,1);
+  z-index: 5;
+  backface-visibility: visible;
+}
+
+/* SEAL */
+
+.seal {
+  position: absolute;
+  z-index: 6;
+  width: 52px;
+  height: 52px;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%,#fff1bc,#d5a13e 40%,#80500e 90%);
+  box-shadow: 0 3px 15px rgba(0,0,0,.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #593708;
+  font-size: 21px;
+  transition: opacity .5s ease;
+}
+
+.seal::after {
+  content: "✦";
+}
+
+.open-label {
+  position: absolute;
+  z-index: 7;
+  width: 100%;
+  text-align: center;
+  bottom: 28px;
+  color: #fff1c9;
+  font-size: 12px;
+  letter-spacing: 5px;
+}
+
+/* INVITATION VIEWPORT */
+
+.invitation-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .7s ease, visibility .7s ease;
+  touch-action: none;
+  cursor: grab;
+}
+
+.invitation-viewport.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.invitation-viewport.dragging {
+  cursor: grabbing;
+}
+
+/* INVITATION IMAGE */
+
+.invitation {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(82vw, 430px);
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.7),
+    0 0 30px rgba(225,177,76,.18);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* OPEN ENVELOPE */
+
+.stage.open .flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.stage.open .seal,
+.stage.open .open-label {
+  opacity: 0;
+}
+
+.stage.open .envelope {
+  animation: none;
+  transform: translateY(180px) scale(.88);
+  opacity: .8;
+}
+
+.stage.open .invitation-viewport {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ZOOM CONTROLS */
+
+.zoom-controls {
+  position: fixed;
+  z-index: 30;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s ease;
+}
+
+.stage.open ~ .zoom-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zoom-controls button {
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(236,194,105,.6);
+  border-radius: 50%;
+  background: rgba(30,20,8,.85);
+  color: #f5d58c;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.zoom-controls button:active {
+  background: #805014;
+}
+
+.zoom-level {
+  color: #f5d58c;
+  font-size: 12px;
+  min-width: 48px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:500px) {
+  .envelope {
+    width: 94vw;
+    height: 66vw;
+    min-height: 210px;
+  }
+
+  .invitation {
+    max-width: 88vw;
+    max-height: 78vh;
+  }
+
+  .stage.open .envelope {
+    transform: translateY(140px) scale(.75);
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+<div class="particles" id="particles"></div>
+
+<div class="stage" id="stage">
+
+  <div class="envelope" id="envelope">
+    <div class="envelope-base"></div>
+    <div class="left-fold"></div>
+    <div class="right-fold"></div>
+    <div class="bottom-fold"></div>
+    <div class="flap"></div>
+    <div class="seal"></div>
+    <div class="open-label">OPEN</div>
+  </div>
+
+  <div class="invitation-viewport" id="viewport">
+    <img
+      src="IMG_4120.PNG"
+      class="invitation"
+      id="invitation"
+      alt="Housewarming Invitation"
+      draggable="false"
+    >
+  </div>
+
+</div>
+
+<div class="zoom-controls" id="zoomControls">
+  <button id="zoomOut" aria-label="Zoom out">−</button>
+  <span class="zoom-level" id="zoomLevel">100%</span>
+  <button id="zoomIn" aria-label="Zoom in">+</button>
+  <button id="resetZoom" aria-label="Reset zoom">↺</button>
+</div>
+
+<script>
+const stage = document.getElementById("stage");
+const envelope = document.getElementById("envelope");
+const viewport = document.getElementById("viewport");
+const invitation = document.getElementById("invitation");
+
+const zoomLevel = document.getElementById("zoomLevel");
+const zoomIn = document.getElementById("zoomIn");
+const zoomOut = document.getElementById("zoomOut");
+const resetZoom = document.getElementById("resetZoom");
+
+let opened = false;
+
+let scale = 1;
+let x = 0;
+let y = 0;
+
+let pointers = new Map();
+let startX = 0;
+let startY = 0;
+let startDistance = 0;
+let startScale = 1;
+let startMidX = 0;
+let startMidY = 0;
+let lastX = 0;
+let lastY = 0;
+
+/* OPEN ENVELOPE */
+
+envelope.addEventListener("click", () => {
+  if (opened) return;
+
+  opened = true;
+  stage.classList.add("open");
+  viewport.classList.add("active");
+});
+
+/* IMAGE DIMENSIONS */
+
+function getBaseSize() {
+  const rect = invitation.getBoundingClientRect();
+
+  return {
+    width: invitation.offsetWidth,
+    height: invitation.offsetHeight
+  };
+}
+
+/* ZOOM AND PAN */
+
+function updateImage() {
+  invitation.style.transform =
+    `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+
+  zoomLevel.textContent = Math.round(scale * 100) + "%";
+}
+
+function resetImage() {
+  scale = 1;
+  x = 0;
+  y = 0;
+  updateImage();
+}
+
+function zoomAt(newScale, centerX, centerY) {
+  newScale = Math.max(.5, Math.min(12, newScale));
+
+  const rect = viewport.getBoundingClientRect();
+
+  const px = centerX - rect.left - rect.width / 2;
+  const py = centerY - rect.top - rect.height / 2;
+
+  const ratio = newScale / scale;
+
+  x = px - (px - x) * ratio;
+  y = py - (py - y) * ratio;
+
+  scale = newScale;
+  updateImage();
+}
+
+zoomIn.addEventListener("click", () => {
+  const rect = viewport.getBoundingClientRect();
+  zoomAt(scale * 1.35, rect.left + rect.width / 2, rect.top + rect.height / 2);
+});
+
+zoomOut.addEventListener("click", () => {
+  const rect = viewport.getBoundingClientRect();
+  zoomAt(scale / 1.35, rect.left + rect.width / 2, rect.top + rect.height / 2);
+});
+
+resetZoom.addEventListener("click", resetImage);
+
+/* DESKTOP MOUSE WHEEL */
+
+viewport.addEventListener("wheel", (e) => {
+  if (!opened) return;
+
+  e.preventDefault();
+
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  zoomAt(scale * factor, e.clientX, e.clientY);
+}, { passive: false });
+
+/* POINTER HELPERS */
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function midpoint(a, b) {
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2
+  };
+}
+
+/* DRAG AND PINCH ZOOM */
+
+viewport.addEventListener("pointerdown", (e) => {
+  if (!opened) return;
+
+  e.preventDefault();
+
+  viewport.setPointerCapture(e.pointerId);
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  if (pointers.size === 1) {
+    startX = e.clientX - x;
+    startY = e.clientY - y;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    viewport.classList.add("dragging");
+  }
+
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+
+    startDistance = distance(pts[0], pts[1]);
+    startScale = scale;
+
+    const mid = midpoint(pts[0], pts[1]);
+
+    startMidX = mid.x;
+    startMidY = mid.y;
+    lastX = x;
+    lastY = y;
+  }
+});
+
+viewport.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+
+  e.preventDefault();
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  if (pointers.size === 1) {
+    x = e.clientX - startX;
+    y = e.clientY - startY;
+    updateImage();
+  }
+
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const newDistance = distance(pts[0], pts[1]);
+    const mid = midpoint(pts[0], pts[1]);
+
+    const newScale = Math.max(
+      .5,
+      Math.min(12, startScale * newDistance / startDistance)
+    );
+
+    const rect = viewport.getBoundingClientRect();
+
+    const px = startMidX - rect.left - rect.width / 2;
+    const py = startMidY - rect.top - rect.height / 2;
+
+    const ratio = newScale / startScale;
+
+    x = mid.x - rect.left - rect.width / 2 -
+        (px - lastX) * ratio;
+
+    y = mid.y - rect.top - rect.height / 2 -
+        (py - lastY) * ratio;
+
+    scale = newScale;
+    updateImage();
+  }
+});
+
+function releasePointer(e) {
+  pointers.delete(e.pointerId);
+
+  if (pointers.size === 0) {
+    viewport.classList.remove("dragging");
+  }
+
+  if (pointers.size === 1) {
+    const remaining = [...pointers.values()][0];
+    startX = remaining.x - x;
+    startY = remaining.y - y;
+  }
+}
+
+viewport.addEventListener("pointerup", releasePointer);
+viewport.addEventListener("pointercancel", releasePointer);
+
+/* GOLD PARTICLES */
+
+const particles = document.getElementById("particles");
+
+for (let i = 0; i < 35; i++) {
+  const p = document.createElement("div");
+
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "%";
+  p.style.top = Math.random() * 100 + "%";
+  p.style.animationDuration = (7 + Math.random() * 9) + "s";
+  p.style.animationDelay = (Math.random() * 10) + "s";
+  p.style.width = (1 + Math.random() * 3) + "px";
+  p.style.height = p.style.width;
+
+  particles.appendChild(p);
+}
+
+/* IMAGE LOAD */
+
+invitation.addEventListener("load", resetImage);
+
+window.addEventListener("resize", () => {
+  if (scale === 1) {
+    x = 0;
+    y = 0;
+    updateImage();
+  }
+});
+</script>
+
+</body>
+</html>
